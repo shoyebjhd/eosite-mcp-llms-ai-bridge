@@ -39,3 +39,11 @@
 .ab-toggle-card span { display: block; font-size: 12px; color: #64748b; }
 .ab-toast { position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 99999; }
 .ab-toast.is-visible { opacity: 1; }
+.ab-two-col > *, .ab-panel { min-width: 0; }
+@media (max-width: 782px) {
+  .ab-studio { margin: 12px 10px 30px 0; }
+  .ab-hero { padding: 18px; flex-direction: column; align-items: flex-start; }
+  .ab-hero h1 { font-size: 20px; }
+  .ab-kpi-grid, .ab-toggle-grid { grid-template-columns: 1fr; }
+  .ab-panel { padding: 16px; }
+}

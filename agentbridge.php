@@ -3,7 +3,7 @@
  * Plugin Name:       AgentBridge
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Makes WordPress & WooCommerce legible to ChatGPT, Claude, Perplexity & AI Agents: auto-cached /llms.txt & /llms-full.txt feeds with WooCommerce pricing/stock, /.well-known/ard.json discovery, read-only MCP JSON-RPC search endpoint, live MCP sandbox tester & AI crawler robots.txt helper.
- * Version:           2.1.0
+ * Version:           2.2.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Abdullah Al Shoyeb
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EOSITE_MCP_VERSION', '2.1.0' );
+define( 'EOSITE_MCP_VERSION', '2.2.0' );
 define( 'ABRIDGE_URL', plugin_dir_url( __FILE__ ) );
 define( 'EOSITE_MCP_OPT_CFG', 'eosite_mcp_ai_settings' );
 

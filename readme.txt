@@ -4,7 +4,7 @@ Tags: llms.txt, ai seo, mcp server, structured data, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,9 @@ AI discovery & MCP server for WordPress: auto-cached /llms.txt feeds, /.well-kno
 2. Open **Settings -> AgentBridge** to test your live MCP endpoint and preview `/llms.txt`.
 
 == Changelog ==
+
+= 2.2.0 =
+* Added WP-Admin mobile & tablet responsiveness (`<= 782px`) for MCP sandbox tester and /llms.txt preview panels.
 
 = 2.1.0 =
 * Added automatic `<link rel="alternate" type="text/markdown">` /llms.txt autodiscovery tag in wp_head and enhanced WordPress.org SEO documentation.
