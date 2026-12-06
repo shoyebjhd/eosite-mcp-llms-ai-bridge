@@ -1,17 +1,17 @@
 <?php
 /**
- * Plugin Name:       EOSITE AI & MCP Bridge - llms.txt & Agent Discovery
+ * Plugin Name:       AgentBridge - llms.txt & MCP Discovery
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Makes WordPress & WooCommerce cleanly legible to ChatGPT, Claude, Perplexity & AI Agents. Auto-generates cached Markdown /llms.txt and /llms-full.txt feeds, /.well-known/ard.json Agent Discovery metadata, and a read-only Model Context Protocol (MCP) JSON-RPC search/catalog endpoint.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Tested up to:      6.7
  * Requires PHP:      7.4
- * Author:            Abdullah Al Shoyeb (EOSITE)
+ * Author:            Abdullah Al Shoyeb
  * Author URI:        https://eosite.com/about/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       eosite-mcp-llms-ai-bridge
+ * Text Domain:       agentbridge
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -29,7 +29,7 @@ add_filter(
 			sprintf(
 				'<a href="%s">%s</a>',
 				esc_url( admin_url( 'options-general.php?page=eosite-ai-mcp-bridge' ) ),
-				esc_html__( 'AI & llms.txt Settings', 'eosite-mcp-llms-ai-bridge' )
+				esc_html__( 'AI & llms.txt Settings', 'agentbridge' )
 			)
 		);
 		return $links;
@@ -256,8 +256,8 @@ add_action(
 	'admin_menu',
 	static function () {
 		add_options_page(
-			__( 'EOSITE AI & MCP Bridge', 'eosite-mcp-llms-ai-bridge' ),
-			__( 'EOSITE AI Bridge', 'eosite-mcp-llms-ai-bridge' ),
+			__( 'AgentBridge AI & MCP', 'agentbridge' ),
+			__( 'AgentBridge', 'agentbridge' ),
 			'manage_options',
 			'eosite-ai-mcp-bridge',
 			'eosite_mcp_render_admin_page'
@@ -282,36 +282,37 @@ function eosite_mcp_render_admin_page() {
 		);
 		delete_transient( 'eosite_mcp_llms_short' );
 		delete_transient( 'eosite_mcp_llms_full' );
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'AI & MCP Bridge endpoints refreshed.', 'eosite-mcp-llms-ai-bridge' ) . '</p></div>';
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'AI & MCP Bridge endpoints refreshed.', 'agentbridge' ) . '</p></div>';
 	}
 	$cfg = eosite_mcp_get_settings();
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'EOSITE AI & MCP Bridge — llms.txt & Agent Discovery', 'eosite-mcp-llms-ai-bridge' ); ?></h1>
+		<h1><?php esc_html_e( 'AgentBridge AI & MCP - llms.txt & Agent Discovery', 'agentbridge' ); ?></h1>
 		<p>
 			<a href="<?php echo esc_url( home_url( '/llms.txt' ) ); ?>" target="_blank" rel="noopener noreferrer">/llms.txt</a> &middot;
 			<a href="<?php echo esc_url( home_url( '/.well-known/ard.json' ) ); ?>" target="_blank" rel="noopener noreferrer">/.well-known/ard.json</a> &middot;
 			<code><?php echo esc_html( rest_url( 'eosite-ai/v1/mcp' ) ); ?></code> &middot;
-			<a href="https://eosite.com/tools/robots-ai-generator/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'robots.txt AI Bot Builder ->', 'eosite-mcp-llms-ai-bridge' ); ?></a>
+			<a href="https://eosite.com/tools/robots-ai-generator/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'robots.txt AI Bot Builder ->', 'agentbridge' ); ?></a>
 		</p>
 		<form method="post" action="">
 			<?php wp_nonce_field( 'eosite_mcp_save_nonce' ); ?>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Active Discovery Endpoints', 'eosite-mcp-llms-ai-bridge' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Active Discovery Endpoints', 'agentbridge' ); ?></th>
 					<td>
-						<label><input type="checkbox" name="enable_llms_txt" value="1" <?php checked( 1, (int) $cfg['enable_llms_txt'] ); ?>> <?php esc_html_e( 'Serve cached /llms.txt & /llms-full.txt', 'eosite-mcp-llms-ai-bridge' ); ?></label><br>
-						<label><input type="checkbox" name="enable_ard_json" value="1" <?php checked( 1, (int) $cfg['enable_ard_json'] ); ?>> <?php esc_html_e( 'Serve /.well-known/ard.json Agent Discovery JSON', 'eosite-mcp-llms-ai-bridge' ); ?></label><br>
-						<label><input type="checkbox" name="enable_mcp_rpc" value="1" <?php checked( 1, (int) $cfg['enable_mcp_rpc'] ); ?>> <?php esc_html_e( 'Enable read-only MCP JSON-RPC search endpoint', 'eosite-mcp-llms-ai-bridge' ); ?></label>
+						<label><input type="checkbox" name="enable_llms_txt" value="1" <?php checked( 1, (int) $cfg['enable_llms_txt'] ); ?>> <?php esc_html_e( 'Serve cached /llms.txt & /llms-full.txt', 'agentbridge' ); ?></label><br>
+						<label><input type="checkbox" name="enable_ard_json" value="1" <?php checked( 1, (int) $cfg['enable_ard_json'] ); ?>> <?php esc_html_e( 'Serve /.well-known/ard.json Agent Discovery JSON', 'agentbridge' ); ?></label><br>
+						<label><input type="checkbox" name="enable_mcp_rpc" value="1" <?php checked( 1, (int) $cfg['enable_mcp_rpc'] ); ?>> <?php esc_html_e( 'Enable read-only MCP JSON-RPC search endpoint', 'agentbridge' ); ?></label>
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="max_posts"><?php esc_html_e( 'Max Posts/Products in llms-full.txt', 'eosite-mcp-llms-ai-bridge' ); ?></label></th>
+					<th scope="row"><label for="max_posts"><?php esc_html_e( 'Max Posts/Products in llms-full.txt', 'agentbridge' ); ?></label></th>
 					<td><input type="number" id="max_posts" name="max_posts" min="10" max="60" value="<?php echo esc_attr( (string) $cfg['max_posts'] ); ?>" class="small-text"></td>
 				</tr>
 			</table>
-			<?php submit_button( __( 'Save AI Bridge Settings', 'eosite-mcp-llms-ai-bridge' ), 'primary', 'eosite_mcp_save' ); ?>
+			<?php submit_button( __( 'Save AI Bridge Settings', 'agentbridge' ), 'primary', 'eosite_mcp_save' ); ?>
 		</form>
 	</div>
 	<?php
 }
+
