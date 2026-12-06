@@ -1,11 +1,10 @@
 <?php
 /**
- * Plugin Name:       AgentBridge - llms.txt & MCP Discovery
+ * Plugin Name:       AgentBridge
  * Plugin URI:        https://eosite.com/open-source/
- * Description:       Makes WordPress & WooCommerce cleanly legible to ChatGPT, Claude, Perplexity & AI Agents. Auto-generates cached Markdown /llms.txt and /llms-full.txt feeds, /.well-known/ard.json Agent Discovery metadata, and a read-only Model Context Protocol (MCP) JSON-RPC search/catalog endpoint.
- * Version:           1.0.1
- * Requires at least: 6.0
- * Tested up to:      6.7
+ * Description:       Makes WordPress & WooCommerce legible to ChatGPT, Claude, Perplexity & AI Agents: auto-cached /llms.txt & /llms-full.txt feeds with WooCommerce pricing/stock, /.well-known/ard.json discovery, read-only MCP JSON-RPC search endpoint, live MCP sandbox tester & AI crawler robots.txt helper.
+ * Version:           2.0.0
+ * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Abdullah Al Shoyeb
  * Author URI:        https://eosite.com/about/
@@ -18,7 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EOSITE_MCP_VERSION', '1.0.0' );
+define( 'EOSITE_MCP_VERSION', '2.0.0' );
+define( 'ABRIDGE_URL', plugin_dir_url( __FILE__ ) );
 define( 'EOSITE_MCP_OPT_CFG', 'eosite_mcp_ai_settings' );
 
 add_filter(
@@ -29,22 +29,71 @@ add_filter(
 			sprintf(
 				'<a href="%s">%s</a>',
 				esc_url( admin_url( 'options-general.php?page=eosite-ai-mcp-bridge' ) ),
-				esc_html__( 'AI & llms.txt Settings', 'agentbridge' )
+				esc_html__( 'AgentBridge Studio', 'agentbridge' )
 			)
 		);
 		return $links;
 	}
 );
 
+/**
+ * Retrieve AgentBridge settings cleanly.
+ *
+ * @return array<string, mixed>
+ */
 function eosite_mcp_get_settings() {
 	$defaults = array(
 		'enable_llms_txt' => 1,
 		'enable_ard_json' => 1,
 		'enable_mcp_rpc'  => 1,
 		'max_posts'       => 25,
+		'custom_note'     => '',
 	);
 	$saved = get_option( EOSITE_MCP_OPT_CFG, array() );
 	return wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
+}
+
+/**
+ * Generate clean Markdown /llms.txt payload for preview or serving.
+ *
+ * @param bool $full Whether to include full post & product quota.
+ * @return string
+ */
+function abridge_build_llms_markdown( $full = false ) {
+	$cfg   = eosite_mcp_get_settings();
+	$limit = $full ? max( 10, min( 60, (int) $cfg['max_posts'] ) ) : 12;
+	$lines = array(
+		'# ' . get_bloginfo( 'name' ),
+		'',
+		'> ' . get_bloginfo( 'description' ),
+		'> Canonical URL: ' . home_url( '/' ),
+	);
+	if ( ! empty( $cfg['custom_note'] ) ) {
+		$lines[] = '> ' . sanitize_text_field( (string) $cfg['custom_note'] );
+	}
+	$lines[] = '';
+	$lines[] = '## Key Pages';
+	$pages   = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'posts_per_page' => 15, 'no_found_rows' => true ) );
+	foreach ( $pages as $p ) {
+		$lines[] = '- [' . wp_strip_all_tags( $p->post_title ) . '](' . get_permalink( $p->ID ) . ')';
+	}
+	$lines[] = '';
+	$lines[] = '## Recent Guides & Articles';
+	$posts   = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => $limit, 'no_found_rows' => true ) );
+	foreach ( $posts as $post_item ) {
+		$lines[] = '- [' . wp_strip_all_tags( $post_item->post_title ) . '](' . get_permalink( $post_item->ID ) . ')';
+	}
+	if ( class_exists( 'WooCommerce' ) && function_exists( 'wc_get_product' ) ) {
+		$lines[]  = '';
+		$lines[]  = '## Featured Store Products';
+		$products = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => $limit, 'no_found_rows' => true ) );
+		foreach ( $products as $prod_post ) {
+			$product = wc_get_product( $prod_post->ID );
+			$meta    = $product ? ' (' . wp_strip_all_tags( (string) wc_price( (float) $product->get_price() ) ) . ', ' . ( $product->is_in_stock() ? 'In Stock' : 'Out of Stock' ) . ')' : '';
+			$lines[] = '- [' . wp_strip_all_tags( $prod_post->post_title ) . '](' . get_permalink( $prod_post->ID ) . ')' . $meta;
+		}
+	}
+	return implode( "\n", $lines ) . "\n";
 }
 
 /**
@@ -74,37 +123,11 @@ add_action(
 		$cfg  = eosite_mcp_get_settings();
 
 		if ( ( '/llms.txt' === $path || '/llms-full.txt' === $path ) && ! empty( $cfg['enable_llms_txt'] ) ) {
-			$cache_key = ( '/llms-full.txt' === $path ) ? 'eosite_mcp_llms_full' : 'eosite_mcp_llms_short';
+			$full      = ( '/llms-full.txt' === $path );
+			$cache_key = $full ? 'eosite_mcp_llms_full' : 'eosite_mcp_llms_short';
 			$out       = get_transient( $cache_key );
 			if ( false === $out ) {
-				$limit = ( '/llms-full.txt' === $path ) ? max( 10, min( 60, (int) $cfg['max_posts'] ) ) : 12;
-				$lines = array(
-					'# ' . get_bloginfo( 'name' ),
-					'',
-					'> ' . get_bloginfo( 'description' ),
-					'> Canonical URL: ' . home_url( '/' ),
-					'',
-					'## Key Pages',
-				);
-				$pages = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'posts_per_page' => 15, 'no_found_rows' => true ) );
-				foreach ( $pages as $p ) {
-					$lines[] = '- [' . wp_strip_all_tags( $p->post_title ) . '](' . get_permalink( $p->ID ) . ')';
-				}
-				$lines[] = '';
-				$lines[] = '## Recent Guides & Articles';
-				$posts   = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => $limit, 'no_found_rows' => true ) );
-				foreach ( $posts as $post_item ) {
-					$lines[] = '- [' . wp_strip_all_tags( $post_item->post_title ) . '](' . get_permalink( $post_item->ID ) . ')';
-				}
-				if ( class_exists( 'WooCommerce' ) ) {
-					$lines[]  = '';
-					$lines[]  = '## Featured Products';
-					$products = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => $limit, 'no_found_rows' => true ) );
-					foreach ( $products as $prod ) {
-						$lines[] = '- [' . wp_strip_all_tags( $prod->post_title ) . '](' . get_permalink( $prod->ID ) . ')';
-					}
-				}
-				$out = implode( "\n", $lines ) . "\n";
+				$out = abridge_build_llms_markdown( $full );
 				set_transient( $cache_key, $out, 6 * HOUR_IN_SECONDS );
 			}
 			status_header( 200 );
@@ -256,7 +279,7 @@ add_action(
 	'admin_menu',
 	static function () {
 		add_options_page(
-			__( 'AgentBridge AI & MCP', 'agentbridge' ),
+			__( 'AgentBridge Studio', 'agentbridge' ),
 			__( 'AgentBridge', 'agentbridge' ),
 			'manage_options',
 			'eosite-ai-mcp-bridge',
@@ -265,10 +288,33 @@ add_action(
 	}
 );
 
+add_action(
+	'admin_enqueue_scripts',
+	static function ( $hook ) {
+		if ( 'settings_page_eosite-ai-mcp-bridge' !== $hook ) {
+			return;
+		}
+		wp_enqueue_style( 'abridge-admin', ABRIDGE_URL . 'assets/admin.css', array(), EOSITE_MCP_VERSION );
+		wp_enqueue_script( 'abridge-admin', ABRIDGE_URL . 'assets/admin.js', array(), EOSITE_MCP_VERSION, true );
+		wp_localize_script(
+			'abridge-admin',
+			'ABRIDGE_DATA',
+			array(
+				'mcpUrl' => rest_url( 'eosite-ai/v1/mcp' ),
+				'copied' => __( 'Copied to clipboard cleanly!', 'agentbridge' ),
+			)
+		);
+	}
+);
+
+/**
+ * Render Settings -> AgentBridge Visual Studio.
+ */
 function eosite_mcp_render_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
+	$notice_msg = '';
 	if ( isset( $_POST['eosite_mcp_save'] ) && check_admin_referer( 'eosite_mcp_save_nonce' ) ) {
 		update_option(
 			EOSITE_MCP_OPT_CFG,
@@ -277,42 +323,123 @@ function eosite_mcp_render_admin_page() {
 				'enable_ard_json' => isset( $_POST['enable_ard_json'] ) ? 1 : 0,
 				'enable_mcp_rpc'  => isset( $_POST['enable_mcp_rpc'] ) ? 1 : 0,
 				'max_posts'       => isset( $_POST['max_posts'] ) ? max( 10, min( 60, absint( wp_unslash( $_POST['max_posts'] ) ) ) ) : 25,
+				'custom_note'     => isset( $_POST['custom_note'] ) ? sanitize_text_field( wp_unslash( $_POST['custom_note'] ) ) : '',
 			),
 			false
 		);
 		delete_transient( 'eosite_mcp_llms_short' );
 		delete_transient( 'eosite_mcp_llms_full' );
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'AI & MCP Bridge endpoints refreshed.', 'agentbridge' ) . '</p></div>';
+		$notice_msg = __( 'AI & MCP Bridge endpoints refreshed cleanly.', 'agentbridge' );
 	}
-	$cfg = eosite_mcp_get_settings();
+	$cfg     = eosite_mcp_get_settings();
+	$preview = abridge_build_llms_markdown( false );
+	$score   = (int) ( ! empty( $cfg['enable_llms_txt'] ) ? 35 : 0 ) + ( ! empty( $cfg['enable_ard_json'] ) ? 30 : 0 ) + ( ! empty( $cfg['enable_mcp_rpc'] ) ? 35 : 0 );
+	$dash    = round( ( $score / 100 ) * 251.3, 1 );
+	$bots_txt = "# Allow major AI search & citation agents cleanly\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nSitemap: " . home_url( '/wp-sitemap.xml' );
 	?>
-	<div class="wrap">
-		<h1><?php esc_html_e( 'AgentBridge AI & MCP - llms.txt & Agent Discovery', 'agentbridge' ); ?></h1>
-		<p>
-			<a href="<?php echo esc_url( home_url( '/llms.txt' ) ); ?>" target="_blank" rel="noopener noreferrer">/llms.txt</a> &middot;
-			<a href="<?php echo esc_url( home_url( '/.well-known/ard.json' ) ); ?>" target="_blank" rel="noopener noreferrer">/.well-known/ard.json</a> &middot;
-			<code><?php echo esc_html( rest_url( 'eosite-ai/v1/mcp' ) ); ?></code> &middot;
-			<a href="https://eosite.com/tools/robots-ai-generator/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'robots.txt AI Bot Builder ->', 'agentbridge' ); ?></a>
-		</p>
-		<form method="post" action="">
-			<?php wp_nonce_field( 'eosite_mcp_save_nonce' ); ?>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Active Discovery Endpoints', 'agentbridge' ); ?></th>
-					<td>
-						<label><input type="checkbox" name="enable_llms_txt" value="1" <?php checked( 1, (int) $cfg['enable_llms_txt'] ); ?>> <?php esc_html_e( 'Serve cached /llms.txt & /llms-full.txt', 'agentbridge' ); ?></label><br>
-						<label><input type="checkbox" name="enable_ard_json" value="1" <?php checked( 1, (int) $cfg['enable_ard_json'] ); ?>> <?php esc_html_e( 'Serve /.well-known/ard.json Agent Discovery JSON', 'agentbridge' ); ?></label><br>
-						<label><input type="checkbox" name="enable_mcp_rpc" value="1" <?php checked( 1, (int) $cfg['enable_mcp_rpc'] ); ?>> <?php esc_html_e( 'Enable read-only MCP JSON-RPC search endpoint', 'agentbridge' ); ?></label>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="max_posts"><?php esc_html_e( 'Max Posts/Products in llms-full.txt', 'agentbridge' ); ?></label></th>
-					<td><input type="number" id="max_posts" name="max_posts" min="10" max="60" value="<?php echo esc_attr( (string) $cfg['max_posts'] ); ?>" class="small-text"></td>
-				</tr>
-			</table>
-			<?php submit_button( __( 'Save AI Bridge Settings', 'agentbridge' ), 'primary', 'eosite_mcp_save' ); ?>
-		</form>
+	<div class="wrap ab-studio">
+		<div class="ab-toast <?php echo '' !== $notice_msg ? 'is-visible' : ''; ?>" id="ab-toast" role="status"><?php echo esc_html( $notice_msg ); ?></div>
+
+		<div class="ab-hero">
+			<div>
+				<div class="ab-kicker">
+					<span class="ab-dot"></span>
+					<?php esc_html_e( 'AI SEARCH & MODEL CONTEXT PROTOCOL BRIDGE', 'agentbridge' ); ?>
+					<span class="ab-ver">v<?php echo esc_html( EOSITE_MCP_VERSION ); ?></span>
+				</div>
+				<h1><?php esc_html_e( 'AgentBridge AI Readiness Studio', 'agentbridge' ); ?></h1>
+				<p><?php esc_html_e( 'Expose structured Markdown /llms.txt feeds, /.well-known/ard.json discovery metadata, and a live read-only MCP JSON-RPC tool server for ChatGPT, Claude & Perplexity.', 'agentbridge' ); ?></p>
+			</div>
+			<div class="ab-hero-actions">
+				<a href="<?php echo esc_url( home_url( '/llms.txt' ) ); ?>" target="_blank" rel="noopener noreferrer" class="ab-btn ab-btn-ghost">/llms.txt &nearr;</a>
+				<a href="<?php echo esc_url( home_url( '/.well-known/ard.json' ) ); ?>" target="_blank" rel="noopener noreferrer" class="ab-btn ab-btn-primary">ard.json &nearr;</a>
+			</div>
+		</div>
+
+		<div class="ab-kpi-grid">
+			<div class="ab-card ab-gauge-card">
+				<svg class="ab-ring" viewBox="0 0 100 100" aria-hidden="true">
+					<circle class="ab-ring-bg" cx="50" cy="50" r="40"></circle>
+					<circle class="ab-ring-fg" cx="50" cy="50" r="40" stroke-dasharray="<?php echo esc_attr( $dash . ' 251.3' ); ?>"></circle>
+				</svg>
+				<div>
+					<div class="ab-kpi-lbl"><?php esc_html_e( 'AI Readiness', 'agentbridge' ); ?></div>
+					<div class="ab-kpi-val"><?php echo esc_html( (string) $score ); ?><span>%</span></div>
+					<div class="ab-kpi-sub"><?php esc_html_e( 'Protocol discovery score', 'agentbridge' ); ?></div>
+				</div>
+			</div>
+			<div class="ab-card">
+				<div class="ab-kpi-lbl"><?php esc_html_e( 'LLMs Context Feed', 'agentbridge' ); ?></div>
+				<div class="ab-kpi-val"><?php echo ! empty( $cfg['enable_llms_txt'] ) ? esc_html__( 'LIVE', 'agentbridge' ) : esc_html__( 'OFF', 'agentbridge' ); ?></div>
+				<div class="ab-kpi-sub"><code>/llms.txt</code> &bull; <code>/llms-full.txt</code></div>
+			</div>
+			<div class="ab-card">
+				<div class="ab-kpi-lbl"><?php esc_html_e( 'MCP JSON-RPC Server', 'agentbridge' ); ?></div>
+				<div class="ab-kpi-val"><?php echo ! empty( $cfg['enable_mcp_rpc'] ) ? esc_html__( '2025-03-26', 'agentbridge' ) : esc_html__( 'OFF', 'agentbridge' ); ?></div>
+				<div class="ab-kpi-sub"><code>search_site_content</code></div>
+			</div>
+			<div class="ab-card">
+				<div class="ab-kpi-lbl"><?php esc_html_e( 'WooCommerce Aware', 'agentbridge' ); ?></div>
+				<div class="ab-kpi-val"><?php echo class_exists( 'WooCommerce' ) ? esc_html__( 'ACTIVE', 'agentbridge' ) : esc_html__( 'POSTS/PAGES', 'agentbridge' ); ?></div>
+				<div class="ab-kpi-sub"><?php esc_html_e( 'Markdown catalog + price sync', 'agentbridge' ); ?></div>
+			</div>
+		</div>
+
+		<div class="ab-tabs">
+			<button type="button" class="ab-tab is-active" data-tab="sandbox"><?php esc_html_e( 'Live MCP Sandbox & Preview', 'agentbridge' ); ?></button>
+			<button type="button" class="ab-tab" data-tab="settings"><?php esc_html_e( 'Endpoints & Custom Context', 'agentbridge' ); ?></button>
+			<button type="button" class="ab-tab" data-tab="robots"><?php esc_html_e( 'AI Crawler Policy (robots.txt)', 'agentbridge' ); ?></button>
+		</div>
+
+		<div class="ab-tab-pane is-active" data-pane="sandbox">
+			<div class="ab-two-col">
+				<div class="ab-panel">
+					<h2><?php esc_html_e( 'Test Live MCP JSON-RPC Server', 'agentbridge' ); ?></h2>
+					<p class="ab-muted"><?php esc_html_e( 'Endpoint:', 'agentbridge' ); ?> <code><?php echo esc_html( rest_url( 'eosite-ai/v1/mcp' ) ); ?></code></p>
+					<div class="ab-sandbox-controls">
+						<input type="text" id="ab-mcp-query" class="regular-text" placeholder="<?php esc_attr_e( 'Search query (e.g. shipping or pricing)...', 'agentbridge' ); ?>">
+						<button type="button" id="ab-run-tools-list" class="ab-btn-sm"><?php esc_html_e( 'Call tools/list', 'agentbridge' ); ?></button>
+						<button type="button" id="ab-run-search" class="ab-btn ab-btn-primary"><?php esc_html_e( 'Call search_site_content', 'agentbridge' ); ?></button>
+					</div>
+					<pre class="ab-code" id="ab-mcp-output"><?php esc_html_e( 'Click "Call tools/list" or run a live query to inspect the real MCP JSON-RPC response from your site.', 'agentbridge' ); ?></pre>
+				</div>
+				<div class="ab-panel">
+					<div class="ab-panel-head">
+						<h2><?php esc_html_e( 'Live /llms.txt Output Preview', 'agentbridge' ); ?></h2>
+						<button type="button" class="ab-btn-sm ab-copy-btn" data-text="<?php echo esc_attr( $preview ); ?>"><?php esc_html_e( 'Copy Markdown', 'agentbridge' ); ?></button>
+					</div>
+					<pre class="ab-code"><?php echo esc_html( $preview ); ?></pre>
+				</div>
+			</div>
+		</div>
+
+		<div class="ab-tab-pane" data-pane="settings">
+			<div class="ab-panel">
+				<h2><?php esc_html_e( 'Discovery Feeds & Curated Site Context', 'agentbridge' ); ?></h2>
+				<form method="post" action="">
+					<?php wp_nonce_field( 'eosite_mcp_save_nonce' ); ?>
+					<div class="ab-toggle-grid">
+						<label class="ab-toggle-card"><input type="checkbox" name="enable_llms_txt" value="1" <?php checked( 1, (int) $cfg['enable_llms_txt'] ); ?>><div><strong><?php esc_html_e( 'Serve Cached /llms.txt & /llms-full.txt', 'agentbridge' ); ?></strong><span><?php esc_html_e( 'Publishes clean Markdown directory at site root.', 'agentbridge' ); ?></span></div></label>
+						<label class="ab-toggle-card"><input type="checkbox" name="enable_ard_json" value="1" <?php checked( 1, (int) $cfg['enable_ard_json'] ); ?>><div><strong><?php esc_html_e( 'Serve /.well-known/ard.json', 'agentbridge' ); ?></strong><span><?php esc_html_e( 'Open Agent Resource Discovery JSON manifest.', 'agentbridge' ); ?></span></div></label>
+						<label class="ab-toggle-card"><input type="checkbox" name="enable_mcp_rpc" value="1" <?php checked( 1, (int) $cfg['enable_mcp_rpc'] ); ?>><div><strong><?php esc_html_e( 'Enable MCP JSON-RPC Search Endpoint', 'agentbridge' ); ?></strong><span><?php esc_html_e( 'Allows AI agents to query posts & products read-only.', 'agentbridge' ); ?></span></div></label>
+						<div class="ab-toggle-card"><div><strong><label for="max_posts"><?php esc_html_e( 'Max Items in /llms-full.txt', 'agentbridge' ); ?></label></strong><input type="number" id="max_posts" name="max_posts" min="10" max="60" value="<?php echo esc_attr( (string) $cfg['max_posts'] ); ?>" class="small-text"></div></div>
+					</div>
+					<p><label for="ab-custom-note"><strong><?php esc_html_e( 'Curated Agent Note (prepended cleanly into /llms.txt):', 'agentbridge' ); ?></strong></label><br>
+					<input type="text" id="ab-custom-note" name="custom_note" class="large-text" value="<?php echo esc_attr( (string) $cfg['custom_note'] ); ?>" placeholder="<?php esc_attr_e( 'e.g. Pricing, SLAs & documentation verified cleanly at /services/', 'agentbridge' ); ?>"></p>
+					<p><button type="submit" name="eosite_mcp_save" class="ab-btn ab-btn-primary"><?php esc_html_e( 'Save & Rebuild Cached Feeds', 'agentbridge' ); ?></button></p>
+				</form>
+			</div>
+		</div>
+
+		<div class="ab-tab-pane" data-pane="robots">
+			<div class="ab-panel">
+				<div class="ab-panel-head">
+					<h2><?php esc_html_e( 'Recommended robots.txt Rules for AI Search Discovery', 'agentbridge' ); ?></h2>
+					<button type="button" class="ab-btn-sm ab-copy-btn" data-text="<?php echo esc_attr( $bots_txt ); ?>"><?php esc_html_e( 'Copy Policy', 'agentbridge' ); ?></button>
+				</div>
+				<pre class="ab-code"><?php echo esc_html( $bots_txt ); ?></pre>
+			</div>
+		</div>
 	</div>
 	<?php
 }
-

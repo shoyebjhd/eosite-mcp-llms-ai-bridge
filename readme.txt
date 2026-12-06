@@ -1,42 +1,26 @@
-=== AgentBridge - llms.txt & MCP Discovery ===
+=== AgentBridge ===
 Contributors: abdullahalshoyeb
-Tags: llms txt, mcp, ai search, geo, discovery
-Requires at least: 6.0
-Tested up to: 6.7
+Tags: llms.txt, ai seo, mcp, json-ld, woocommerce
+Requires at least: 6.2
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Dynamic transient-cached /llms.txt, /.well-known/ard.json Agent Discovery & read-only Model Context Protocol (MCP) search endpoint.
+Visual AI Discovery & MCP Studio: auto-cached /llms.txt & /llms-full.txt feeds, /.well-known/ard.json, read-only MCP endpoint & live JSON-RPC tester.
 
 == Description ==
 
-**AgentBridge** exposes structured, lightweight Markdown and JSON discovery feeds so ChatGPT Search, Claude, Perplexity, and autonomous AI agents can read your published WordPress content and WooCommerce catalog cleanly.
-
-= Key Features =
-
-* **Dynamic `/llms.txt` & `/llms-full.txt` Generation:** Generates clean Markdown directories of published pages, posts, and WooCommerce products, cached safely in transients and purged automatically on `save_post`.
-* **Agent Resource Discovery (`/.well-known/ard.json`):** Emits RFC 8288 discovery `<link>` tags in `<head>` and machine-readable JSON metadata for autonomous discovery.
-* **Read-Only MCP JSON-RPC Endpoint:** Serves `POST /wp-json/eosite-ai/v1/mcp` supporting `initialize`, `tools/list`, and read-only `search_site_content` queries over published items only.
+**AgentBridge** equips WordPress & WooCommerce stores for ChatGPT Search, Claude, Perplexity & Model Context Protocol (MCP) clients with zero SaaS fees.
 
 == Installation ==
 
-1. Install and activate `agentbridge.zip`.
-2. Configure feed limits and endpoint toggles under **Settings -> AgentBridge**.
-
-== Frequently Asked Questions ==
-
-= Can AI agents modify posts, read drafts, or access private options through AgentBridge? =
-No. The MCP endpoint executes read-only `WP_Query` searches strictly scoped to `post_status => 'publish'` across public post, page, and product types.
-
-= Does caching invalidate automatically when new content is published? =
-Yes, `save_post` clears cached `llms.txt` transients immediately.
+1. Upload `agentbridge.zip` via **Plugins -> Add New -> Upload Plugin** and activate.
+2. Open **Settings -> AgentBridge** to test your live MCP endpoint and preview `/llms.txt`.
 
 == Changelog ==
 
-= 1.0.1 =
-* WordPress.org standalone naming (`AgentBridge`), clean text domain, and FAQ additions.
-
-= 1.0.0 =
-* Initial release with transient-cached `/llms.txt`, `ard.json`, and read-only MCP JSON-RPC endpoint.
+= 2.0.0 =
+* Redesigned AgentBridge AI Studio with SVG readiness ring, live /llms.txt Markdown previewer, WooCommerce price/stock context, interactive MCP JSON-RPC sandbox, and robots.txt AI bot policy helper.
+* Fixed text-domain alignment and header compliance for WordPress 7.1.
