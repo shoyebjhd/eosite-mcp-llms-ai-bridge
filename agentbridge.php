@@ -3,7 +3,7 @@
  * Plugin Name:       AgentBridge
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Makes WordPress & WooCommerce legible to ChatGPT, Claude, Perplexity & AI Agents: auto-cached /llms.txt & /llms-full.txt feeds with WooCommerce pricing/stock, /.well-known/ard.json discovery, read-only MCP JSON-RPC search endpoint, live MCP sandbox tester & AI crawler robots.txt helper.
- * Version:           2.3.0
+ * Version:           2.3.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Abdullah Al Shoyeb
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EOSITE_MCP_VERSION', '2.3.0' );
+define( 'EOSITE_MCP_VERSION', '2.3.1' );
 define( 'ABRIDGE_URL', plugin_dir_url( __FILE__ ) );
 define( 'EOSITE_MCP_OPT_CFG', 'eosite_mcp_ai_settings' );
 
@@ -119,16 +119,22 @@ add_action(
 add_action(
 	'template_redirect',
 	static function () {
+		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() ) {
+			return;
+		}
 		$path = isset( $_SERVER['REQUEST_URI'] ) ? '/' . ltrim( untrailingslashit( (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) ), '/' ) : '';
 		$cfg  = eosite_mcp_get_settings();
-		$ua   = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
-		foreach ( array( 'OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended' ) as $bot ) {
-			if ( false !== stripos( $ua, $bot ) ) {
-				$hits         = get_option( 'eosite_mcp_bot_hits', array() );
-				$hits         = is_array( $hits ) ? $hits : array();
-				$hits[ $bot ] = (int) ( $hits[ $bot ] ?? 0 ) + 1;
-				update_option( 'eosite_mcp_bot_hits', $hits, false );
-				break;
+		$req_method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
+		$ua         = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		if ( 'GET' === $req_method && '' !== $ua ) {
+			foreach ( array( 'OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended' ) as $bot ) {
+				if ( false !== stripos( $ua, $bot ) ) {
+					$hits         = get_option( 'eosite_mcp_bot_hits', array() );
+					$hits         = is_array( $hits ) ? $hits : array();
+					$hits[ $bot ] = (int) ( $hits[ $bot ] ?? 0 ) + 1;
+					update_option( 'eosite_mcp_bot_hits', $hits, false );
+					break;
+				}
 			}
 		}
 

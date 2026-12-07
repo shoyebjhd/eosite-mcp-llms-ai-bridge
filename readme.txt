@@ -4,7 +4,7 @@ Tags: llms.txt, ai seo, mcp server, structured data, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,9 @@ AI discovery & MCP server for WordPress: auto-cached /llms.txt feeds, /.well-kno
 2. Open **Settings -> AgentBridge** to test your live MCP endpoint and preview `/llms.txt`.
 
 == Changelog ==
+
+= 2.3.1 =
+* Restricted AI bot telemetry counting strictly to GET frontend requests and added complete uninstall cleanup of bot telemetry options.
 
 = 2.3.0 =
 * Added cookieless AI Search Crawler visit telemetry (GPTBot, ClaudeBot, PerplexityBot, OAI-SearchBot) in Studio KPI deck.
