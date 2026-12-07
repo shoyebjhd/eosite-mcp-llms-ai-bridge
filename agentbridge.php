@@ -3,7 +3,7 @@
  * Plugin Name:       AgentBridge
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Makes WordPress & WooCommerce legible to ChatGPT, Claude, Perplexity & AI Agents: auto-cached /llms.txt & /llms-full.txt feeds with WooCommerce pricing/stock, /.well-known/ard.json discovery, read-only MCP JSON-RPC search endpoint, live MCP sandbox tester & AI crawler robots.txt helper.
- * Version:           2.2.0
+ * Version:           2.3.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Abdullah Al Shoyeb
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EOSITE_MCP_VERSION', '2.2.0' );
+define( 'EOSITE_MCP_VERSION', '2.3.0' );
 define( 'ABRIDGE_URL', plugin_dir_url( __FILE__ ) );
 define( 'EOSITE_MCP_OPT_CFG', 'eosite_mcp_ai_settings' );
 
@@ -121,6 +121,16 @@ add_action(
 	static function () {
 		$path = isset( $_SERVER['REQUEST_URI'] ) ? '/' . ltrim( untrailingslashit( (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) ), '/' ) : '';
 		$cfg  = eosite_mcp_get_settings();
+		$ua   = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		foreach ( array( 'OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended' ) as $bot ) {
+			if ( false !== stripos( $ua, $bot ) ) {
+				$hits         = get_option( 'eosite_mcp_bot_hits', array() );
+				$hits         = is_array( $hits ) ? $hits : array();
+				$hits[ $bot ] = (int) ( $hits[ $bot ] ?? 0 ) + 1;
+				update_option( 'eosite_mcp_bot_hits', $hits, false );
+				break;
+			}
+		}
 
 		if ( ( '/llms.txt' === $path || '/llms-full.txt' === $path ) && ! empty( $cfg['enable_llms_txt'] ) ) {
 			$full      = ( '/llms-full.txt' === $path );
@@ -390,9 +400,14 @@ function eosite_mcp_render_admin_page() {
 				<div class="ab-kpi-sub"><code>search_site_content</code></div>
 			</div>
 			<div class="ab-card">
-				<div class="ab-kpi-lbl"><?php esc_html_e( 'WooCommerce Aware', 'agentbridge' ); ?></div>
-				<div class="ab-kpi-val"><?php echo class_exists( 'WooCommerce' ) ? esc_html__( 'ACTIVE', 'agentbridge' ) : esc_html__( 'POSTS/PAGES', 'agentbridge' ); ?></div>
-				<div class="ab-kpi-sub"><?php esc_html_e( 'Markdown catalog + price sync', 'agentbridge' ); ?></div>
+				<div class="ab-kpi-lbl"><?php esc_html_e( 'AI Bot Visits (0 PII)', 'agentbridge' ); ?></div>
+				<?php
+				$bot_hits  = get_option( 'eosite_mcp_bot_hits', array() );
+				$bot_total = is_array( $bot_hits ) ? array_sum( array_map( 'intval', $bot_hits ) ) : 0;
+				$top_bot   = ( is_array( $bot_hits ) && ! empty( $bot_hits ) ) ? array_key_first( $bot_hits ) : 'GPTBot/ClaudeBot';
+				?>
+				<div class="ab-kpi-val"><?php echo esc_html( (string) $bot_total ); ?></div>
+				<div class="ab-kpi-sub"><?php echo esc_html( $top_bot ); ?></div>
 			</div>
 		</div>
 
