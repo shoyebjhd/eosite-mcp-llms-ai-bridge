@@ -1,0 +1,386 @@
+# Copyright (C) 2026 Abdullah Al Shoyeb
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: EOSITE Agent Discovery for MCP 2.4.0\n"
+"Report-Msgid-Bugs-To: https://eosite.com/open-source/\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: eosite-agent-discovery-for-mcp\n"
+
+#: includes/class-eosite-mcp-admin.php:37
+msgid "Discovery Studio"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:48
+msgid "EOSITE Agent Discovery for MCP"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:49
+msgid "EOSITE Discovery"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:76
+msgid "Copied to clipboard."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:77
+msgid "Cached /llms.txt and /llms-full.txt feeds rebuilt."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:78
+msgid "AI crawler telemetry counters reset."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:79
+msgid "Running MCP JSON-RPC request..."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:80
+msgid "Request error:"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:81
+msgid "Reset all recorded AI crawler visit counts?"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:95
+msgid "EOSITE AI Discovery"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:117
+msgid "Exclude from /llms.txt & MCP search"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:123
+msgid "Preview Markdown View"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:196
+msgid "Discovery settings saved and Markdown caches rebuilt."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:240
+msgid "EOSITE MODEL CONTEXT PROTOCOL & AI DISCOVERY"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:243
+msgid "EOSITE Agent Discovery Studio"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:244
+msgid "Serve cached /llms.txt feeds, per-post Markdown views, /.well-known/ard.json manifests, and a read-only MCP JSON-RPC 2.0 tool server with strict password & privacy guards."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:253
+msgid "Setup Readiness Checklist"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:257
+msgid "Discovery Feeds Active"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:258
+msgid "/llms.txt, ard.json & MCP JSON-RPC enabled"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:264
+msgid "Permalinks & Indexing"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:268
+msgid "Search engine visibility is discouraged in Settings -> Reading"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:270
+msgid "Pretty permalinks recommended for clean /llms.txt & REST routes"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:272
+msgid "Pretty permalinks & public indexing ready"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:281
+msgid "Privacy & Password Guards"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:282
+msgid "Passworded, draft, hidden & transactional pages blocked"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:294
+msgid "Discovery Score"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:296
+msgid "Protocol & permalink health"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:300
+msgid "MCP Read-Only Tools"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:301
+msgid "OFF"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:302
+msgid "Core + WooCommerce Catalog"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:302
+msgid "Core Search, Markdown & Topics"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:305
+msgid "/llms.txt Payload Size"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:307
+msgid "Cached 6h • auto-purged on save"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:310
+msgid "AI Crawler Visits (0 PII)"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:312
+msgid "Transient-buffered bot telemetry"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:316
+msgid "Studio Sections"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:317
+msgid "MCP Sandbox & Live Feeds"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:318
+msgid "Content & Discovery Rules"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:319
+msgid "AI Crawlers & Robots Policy"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:320
+msgid "Endpoints & Diagnostics"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:327
+msgid "Interactive MCP JSON-RPC 2.0 Sandbox"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:328
+msgid "Ready"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:330
+msgid "Public Endpoint:"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:332
+msgid "Select MCP Request"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:334
+msgid "tools/list (Inspect Schema)"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:335
+msgid "initialize (Handshake)"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:336
+msgid "tools/call -> search_site_content"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:337
+msgid "tools/call -> get_page_markdown"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:338
+msgid "tools/call -> list_site_topics"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:340
+msgid "tools/call -> get_woocommerce_catalog"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:343
+msgid "Keyword, URL, Post ID, or taxonomy (e.g. category)..."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:344
+msgid "Run Request"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:346
+msgid "Select any MCP method or tool above and click \"Run Request\" to test the live JSON-RPC response."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:351
+msgid "Live Markdown Context Preview"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:355
+msgid "Rebuild"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:356
+msgid "Copy"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:366
+msgid "Discovery Feeds, Markdown Views & Safety Filters"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:372
+msgid "Serve /llms.txt & /llms-full.txt"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:372
+msgid "Cached Markdown directory with head autodiscovery."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:376
+msgid "Serve /.well-known/ard.json"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:376
+msgid "Machine-readable Agent Resource Discovery manifest."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:380
+msgid "Enable MCP JSON-RPC Server"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:380
+msgid "Read-only site search, Markdown, topics & WooCommerce tools."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:384
+msgid "Per-Post Markdown (?eosite_md=1)"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:384
+msgid "Clean Markdown endpoint & head link on public posts."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:388
+msgid "Respect SEO noindex Directives"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:388
+msgid "Automatically omit posts marked noindex by SEO plugins."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:392
+msgid "Auto-Exclude Cart/Checkout/Account"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:392
+msgid "Keep transactional WooCommerce pages out of AI context."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:396
+msgid "Cookieless AI Bot Counter"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:396
+msgid "Logs only crawler name counts via transient buffer (0 PII)."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:400
+msgid "Max Items Per Section (/llms-full.txt)"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:406
+msgid "Included Public Post Types"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:417
+msgid "Curated Agent Note (prepended cleanly into /llms.txt):"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:418
+msgid "e.g. Official product docs, pricing & SLAs verified at /pricing/"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:421
+msgid "Save Settings & Rebuild Feeds"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:431
+msgid "AI Crawler Visits Breakdown"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:432
+msgid "Reset Counters"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:434
+msgid "Aggregate counts only — zero IP addresses, cookies, or visitor data stored."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:454
+msgid "Recommended AI Crawler robots.txt Rules"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:455
+msgid "Copy Policy"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:457
+msgid "Includes your active WordPress Sitemap index URL resolved dynamically."
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:465
+msgid "Live Endpoints & Environment Diagnostics"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:469
+msgid "Component"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:470
+msgid "Value / URL"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:471
+msgid "Status"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:478 includes/class-eosite-mcp-admin.php:483 includes/class-eosite-mcp-admin.php:488 includes/class-eosite-mcp-admin.php:493
+msgid "Active"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:478 includes/class-eosite-mcp-admin.php:483 includes/class-eosite-mcp-admin.php:488 includes/class-eosite-mcp-admin.php:493
+msgid "Off"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:496
+msgid "Active Sitemap Index"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:498
+msgid "Dynamic"
+msgstr ""
+
+#: includes/class-eosite-mcp-admin.php:503
+msgid "Included"
+msgstr ""
+
+#: includes/class-eosite-mcp-core.php:419
+msgid "AI Context Feed (llms.txt)"
+msgstr ""
+
+#: includes/class-eosite-mcp-core.php:422
+msgid "Agent Resource Discovery"
+msgstr ""
+
+#: includes/class-eosite-mcp-core.php:428
+msgid "Markdown Version"
+msgstr ""
