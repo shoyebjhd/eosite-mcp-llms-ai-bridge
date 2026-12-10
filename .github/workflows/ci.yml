@@ -1,0 +1,68 @@
+name: Plugin CI (PHP 7.4–8.3 + JS + PCP Guardrails)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  php-lint:
+    name: PHP ${{ matrix.php }} Syntax Check
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.4', '8.1', '8.2', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Lint all PHP files
+        run: |
+          find . -path './.git' -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  js-and-pcp-guardrails:
+    name: JS Syntax & WordPress.org PCP Guardrails
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Lint all JS files
+        run: |
+          for f in $(find . -path './.git' -prune -o -name '*.js' -print); do
+            node --check "$f"
+          done
+      - name: WordPress.org PCP Static Guardrails
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          errs = []
+          for p in pathlib.Path('.').rglob('*.php'):
+              if '.git' in p.parts:
+                  continue
+              txt = p.read_text(encoding='utf-8', errors='replace')
+              if p.parent == pathlib.Path('.') and p.name != 'index.php' and p.name != 'uninstall.php':
+                  if re.search(r'^\s*\*\s*Tested up to:', txt, re.M):
+                      errs.append(f"{p}: forbidden Tested up to header in main PHP file")
+              for pat, msg in [
+                  (r'\b(?:eval|exec|shell_exec|passthru|system|popen|proc_open)\s*\(', 'forbidden execution function'),
+                  (r'\bwp_remote_(?:get|post|request|head)\s*\(', 'use wp_safe_remote_* instead of raw wp_remote_*'),
+                  (r'\b(?:file_put_contents|fopen)\s*\(', 'avoid raw file writes/fopen'),
+              ]:
+                  if re.search(pat, txt):
+                      errs.append(f"{p}: {msg}")
+          for p in pathlib.Path('.').rglob('*.js'):
+              if '.git' in p.parts:
+                  continue
+              txt = p.read_text(encoding='utf-8', errors='replace')
+              if '.innerHTML' in txt or 'outerHTML' in txt:
+                  errs.append(f"{p}: forbidden innerHTML/outerHTML")
+          if errs:
+              print('\n'.join(errs))
+              sys.exit(1)
+          print('PCP STATIC GUARDRAILS PASSED!')
+          PY
