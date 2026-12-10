@@ -8,11 +8,6 @@ on:
         required: true
         default: '2.4.0'
         type: string
-      dry_run:
-        description: 'Dry run (stage SVN trunk/tags/assets without committing)'
-        required: false
-        default: false
-        type: boolean
   push:
     tags:
       - 'v*'
@@ -37,8 +32,6 @@ jobs:
 
       - name: Deploy to WordPress.org Plugin Directory
         uses: 10up/action-wordpress-plugin-deploy@stable
-        with:
-          dry-run: ${{ inputs.dry_run || false }}
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME || 'abdullahalshoyeb' }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
